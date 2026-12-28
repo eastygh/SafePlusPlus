@@ -1,0 +1,45 @@
+<resources>
+    <style name="Theme.SafePlusPlus" parent="VaultBase">
+        <item name="android:alertDialogTheme">@style/VaultDialog</item>
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+        <item name="android:textColorHint">@color/muted</item>
+        <item name="android:colorError">@color/error</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+    <style name="PasswordField" parent="android:Widget.Material.EditText">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:inputType">textPassword</item>
+        <item name="android:imeOptions">flagNoPersonalizedLearning</item>
+        <item name="android:saveEnabled">false</item>
+        <item name="android:importantForAutofill">no</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+    <style name="VaultDialog" parent="VaultDialogBase">
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+        <item name="android:colorBackgroundFloating">@color/background</item>
+        <item name="android:buttonBarPositiveButtonStyle">@style/VaultConfirm</item>
+        <item name="android:buttonBarNegativeButtonStyle">@style/VaultAction</item>
+        <item name="android:buttonBarNeutralButtonStyle">@style/VaultAction</item>
+    </style>
+    <style name="VaultAction" parent="android:Widget.Material.Button.Borderless">
+        <item name="android:background">@drawable/action_inset</item>
+        <item name="android:backgroundTint">@null</item>
+        <item name="android:textColor">@color/accent</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:paddingHorizontal">14dp</item>
+        <item name="android:paddingVertical">8dp</item>
+        <item name="android:singleLine">false</item>
+    </style>
+    <style name="VaultConfirm" parent="VaultAction">
+        <item name="android:background">@drawable/confirm_inset</item>
+        <item name="android:textColor">@color/confirm_text</item>
+    </style>
+</resources>

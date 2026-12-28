@@ -1,0 +1,47 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/browser" android:orientation="vertical" android:visibility="gone"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:paddingHorizontal="16dp" android:paddingBottom="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <ImageButton android:id="@+id/up" android:layout_width="48dp" android:layout_height="48dp"
+            android:src="@drawable/ic_up_level" android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/up" android:tooltipText="@string/up"/>
+        <TextView android:id="@+id/folder_title" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:textColor="@color/ink"
+            android:textSize="26sp" android:textStyle="bold" android:padding="8dp"
+            android:maxLines="2" android:ellipsize="end" android:accessibilityHeading="true"/>
+        <EditText android:id="@+id/search_text" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:minHeight="48dp" android:hint="@string/search_vault"
+            android:visibility="gone" android:saveEnabled="false" android:importantForAutofill="no"
+            android:importantForContentCapture="no" android:inputType="textNoSuggestions"
+            android:imeOptions="actionSearch|flagNoPersonalizedLearning" android:singleLine="true"/>
+        <ImageButton android:id="@+id/folder_description" android:layout_width="48dp"
+            android:layout_height="48dp" android:visibility="gone" android:src="@drawable/ic_file"
+            android:contentDescription="@string/xml_description" android:tooltipText="@string/xml_description"
+            android:background="?android:attr/selectableItemBackgroundBorderless"/>
+        <ImageButton android:id="@+id/search_button" android:layout_width="48dp" android:layout_height="48dp"
+            android:src="@drawable/ic_search" android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/search_vault" android:tooltipText="@string/search_vault"/>
+    </LinearLayout>
+    <TextView android:id="@+id/folder_message" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:accessibilityLiveRegion="polite"
+        android:textColor="@color/error" android:paddingHorizontal="8dp"/>
+    <ProgressBar android:id="@+id/folder_progress" style="?android:attr/progressBarStyleHorizontal"
+        android:indeterminate="true" android:layout_width="match_parent" android:layout_height="4dp"/>
+    <TextView android:id="@+id/no_folders" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:gravity="center"
+        android:text="@string/no_folders" android:textSize="16sp" android:textColor="@color/muted"/>
+    <ListView android:id="@+id/folder_list" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:saveEnabled="false"/>
+    <LinearLayout android:id="@+id/create_actions" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="end" android:paddingTop="12dp" android:orientation="horizontal">
+        <ImageButton android:id="@+id/add_folder" android:layout_width="56dp" android:layout_height="56dp"
+            android:src="@drawable/ic_add_folder" android:background="@drawable/secondary_action"
+            android:contentDescription="@string/new_folder" android:tooltipText="@string/new_folder"/>
+        <ImageButton android:id="@+id/add_card" android:layout_width="56dp" android:layout_height="56dp"
+            android:layout_marginStart="12dp" android:src="@drawable/ic_add_card"
+            android:background="@drawable/primary_action"
+            android:contentDescription="@string/new_card" android:tooltipText="@string/new_card"/>
+    </LinearLayout>
+</LinearLayout>

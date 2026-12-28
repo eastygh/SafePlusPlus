@@ -1,0 +1,8 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false">
+        <inset android:drawable="@drawable/secondary_action" android:inset="4dp"/>
+    </item>
+    <item>
+        <inset android:drawable="@drawable/primary_action" android:inset="4dp"/>
+    </item>
+</selector>

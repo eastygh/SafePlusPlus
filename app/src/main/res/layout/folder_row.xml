@@ -1,0 +1,20 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:gravity="center_vertical" android:orientation="horizontal">
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1"
+        android:layout_height="wrap_content" android:orientation="vertical">
+    <TextView android:id="@+id/folder_name" android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="64dp" android:gravity="center_vertical"
+        android:padding="8dp" android:textColor="@color/ink" android:textSize="17sp"
+        android:drawableStart="@drawable/ic_folder" android:drawablePadding="14dp"
+        android:maxLines="2" android:ellipsize="end" android:background="?android:attr/selectableItemBackground"/>
+    <TextView android:id="@+id/result_path" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:visibility="gone" android:textColor="@color/muted"
+        android:paddingStart="50dp" android:paddingBottom="10dp" android:paddingEnd="8dp"
+        android:maxLines="1" android:ellipsize="start"/>
+    </LinearLayout>
+    <Button android:id="@+id/actions" style="?android:attr/borderlessButtonStyle"
+        android:layout_width="48dp" android:layout_height="48dp"
+        android:text="⋮" android:textSize="24sp" android:padding="0dp" android:textColor="@color/muted"/>
+</LinearLayout>

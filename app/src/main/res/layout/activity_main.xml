@@ -1,0 +1,58 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:fitsSystemWindows="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp" android:gravity="center_vertical|end">
+        <Button android:id="@+id/lock_vault" style="@style/VaultAction"
+            android:drawableStart="@drawable/ic_lock" android:drawablePadding="8dp"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/lock" android:textAllCaps="false" android:visibility="gone"/>
+        <ImageButton android:id="@+id/menu_button"
+            android:layout_width="48dp" android:layout_height="48dp"
+            android:src="@drawable/ic_menu"
+            android:background="@drawable/action_inset"
+            android:contentDescription="@string/menu"/>
+    </LinearLayout>
+    <include layout="@layout/folders"/>
+    <include layout="@layout/card_screen"/>
+    <ScrollView android:id="@+id/login" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:fillViewport="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:padding="24dp" android:gravity="center" android:orientation="vertical">
+            <ImageView android:layout_width="80dp" android:layout_height="80dp"
+                android:importantForAccessibility="no" android:src="@drawable/vault"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="18dp" android:text="@string/app_name"
+                android:textColor="@color/accent" android:textStyle="bold" android:letterSpacing="0.08"/>
+            <TextView android:id="@+id/title" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:textColor="@color/ink" android:textSize="28sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/detail" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_marginTop="12dp"
+                android:maxWidth="400dp" android:gravity="center" android:textSize="16sp"
+                android:textColor="@color/muted" android:accessibilityLiveRegion="polite"/>
+            <ProgressBar android:id="@+id/progress" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_marginTop="24dp"/>
+            <LinearLayout android:id="@+id/form" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="24dp"
+                android:orientation="vertical" android:visibility="gone">
+                <EditText android:id="@+id/password" style="@style/PasswordField" android:hint="@string/password"/>
+                <EditText android:id="@+id/repeat" style="@style/PasswordField" android:hint="@string/repeat"/>
+                <TextView android:id="@+id/error" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:textColor="@color/error"
+                    android:accessibilityLiveRegion="polite"/>
+                <Button android:id="@+id/create" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="12dp"
+                    android:minHeight="60dp" android:background="@drawable/primary_action" android:backgroundTint="@null"
+                    android:textColor="@color/on_accent" android:textAllCaps="false"
+                    android:textSize="17sp" android:text="@string/create"/>
+                <Button android:id="@+id/bio" style="@style/VaultAction"
+                    android:layout_marginTop="12dp" android:minHeight="56dp"
+                    android:background="@drawable/bio_action" android:textSize="16sp"
+                    android:drawableStart="@drawable/ic_fingerprint" android:drawablePadding="10dp"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/biometric" android:textAllCaps="false" android:textColor="@color/accent"/>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

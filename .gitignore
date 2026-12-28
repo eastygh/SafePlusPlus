@@ -1,0 +1,100 @@
+# Gradle and JVM outputs in every module (app, core, desktop)
+.gradle/
+.kotlin/
+build/
+out/
+*.class
+*.hprof
+hs_err_pid*
+replay_pid*
+*.log
+
+# Keep Gradle Wrapper, dependency locks and Room schema history in version control.
+# Android SDK, native builds and Android packages
+local.properties
+.externalNativeBuild/
+.cxx/
+captures/
+*.apk
+*.aab
+*.apks
+*.apk.idsig
+/app/release/
+/app/debug/
+
+# Desktop distributions and jpackage installers
+/dist/
+/desktop/dist/
+/desktop/release/
+*.dmg
+*.pkg
+*.msi
+*.exe
+*.deb
+*.rpm
+*.AppImage
+
+# IDE and machine-specific files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*~
+
+# Local configuration, credentials and signing material
+.env
+.env.*
+!.env.example
+*.local.properties
+keystore.properties
+key.properties
+signing.properties
+secrets.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.key
+*.pem
+*.mobileprovision
+
+# Private vaults, SQLite sidecars, backups and local data exchange
+vaults/
+.creating-*/
+vault.meta
+biometric.bin
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.sppb
+*.sppb.*
+*.bak
+/backups/
+/exports/
+/imports/
+/temp/
+/tmp/
+# Root-level XML files are reserved for local exports.
+/*.xml
+**/safebox*.xml
+# Only deliberately curated, synthetic XML fixtures belong in tests.
+!**/src/test/resources/**/safebox*.xml
+!**/src/androidTest/resources/**/safebox*.xml
+
+# Python utilities
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
