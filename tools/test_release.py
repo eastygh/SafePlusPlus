@@ -61,6 +61,11 @@ class ReleaseTests(unittest.TestCase):
             release.publish({"GHCR_USERNAME": "test", "GHCR_TOKEN": "mock"},
                             "test/project", self.tag, self.sha, self.files)
 
+    def test_first_release(self):
+        self.assertEqual(release.version_code("v0.0.1"), 1)
+        with self.assertRaises(ValueError):
+            release.version_code("v0.0.0")
+
     def test_version(self):
         self.assertEqual(release.version_code(self.tag), 1000001)
         for tag in ("1.0.1", "v01.0.1", "v1.1000.0", "v2100.0.1", "v1.0.1/.."):

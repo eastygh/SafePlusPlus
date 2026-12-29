@@ -50,7 +50,8 @@ def version_code(tag):
             "Нужна версия вида v1.0.1, minor и patch от 0 до 999.")
     major, minor, patch = map(int, tag[1:].split("."))
     code = major * 1_000_000 + minor * 1000 + patch
-    require(1 < code <= 2_100_000_000, "Недопустимый Android versionCode.")
+    require(1 <= code <= 2_100_000_000,
+            f"Android versionCode для {tag} равен {code}. Допустимый диапазон от 1 до 2100000000.")
     return code
 
 
