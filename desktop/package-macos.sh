@@ -1,10 +1,25 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
-cargo build --release --locked
-bundle="dist/Safe Plus Plus.app"
+target="${1:-}"
+version="${RELEASE_VERSION:-0.1.0}"
+build_number="${RELEASE_CODE:-1}"
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$build_number" =~ ^[0-9]+$ ]] || exit 2
+base="${CARGO_TARGET_DIR:-target}"
+case "$target" in
+    aarch64-apple-darwin|x86_64-apple-darwin)
+        cargo build --release --locked --target "$target"
+        base="$base/$target"
+        bundle="dist/$target/Safe Plus Plus.app"
+        ;;
+    "")
+        cargo build --release --locked
+        bundle="dist/Safe Plus Plus.app"
+        ;;
+    *) echo "Unsupported macOS target" >&2; exit 2 ;;
+esac
 mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources"
-install -m 755 target/release/safe-plus-plus "$bundle/Contents/MacOS/safe-plus-plus"
+install -m 755 "$base"/release/safe-plus-plus "$bundle/Contents/MacOS/safe-plus-plus"
 icons=$(mktemp -d)/Vault.iconset
 mkdir -p "$icons"
 for n in 16 32 128 256 512; do
@@ -31,7 +46,7 @@ Path(sys.argv[2]).write_bytes(chunk('icns',body))
 PYICON
 rm -r "$icons"
 rmdir "$(dirname "$icons")"
-cat > "$bundle/Contents/Info.plist" <<'PLIST'
+cat > "$bundle/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
@@ -39,8 +54,8 @@ cat > "$bundle/Contents/Info.plist" <<'PLIST'
 <key>CFBundleExecutable</key><string>safe-plus-plus</string>
 <key>CFBundleIdentifier</key><string>ru.easty.safepp.desktop</string>
 <key>CFBundleIconFile</key><string>Vault.icns</string>
-<key>CFBundleVersion</key><string>1</string>
-<key>CFBundleShortVersionString</key><string>0.1.0</string>
+<key>CFBundleVersion</key><string>$build_number</string>
+<key>CFBundleShortVersionString</key><string>$version</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>

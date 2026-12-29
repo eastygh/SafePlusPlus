@@ -1,0 +1,9 @@
+**
+!desktop/Cargo.toml
+!desktop/Cargo.lock
+!desktop/build.rs
+!desktop/src/**
+!desktop/ui/**
+!desktop/tests/android-v1.bin
+!desktop/sql/**
+!app/src/main/res/drawable-xhdpi/*.png

@@ -12,8 +12,8 @@ android {
         applicationId = "ru.easty.androidx.safepp"
         minSdk = 33
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = providers.gradleProperty("releaseVersionCode").orNull?.toInt() ?: 1
+        versionName = providers.gradleProperty("releaseVersionName").orNull ?: "1.0"
 
         javaCompileOptions {
             annotationProcessorOptions {

@@ -477,7 +477,14 @@ impl State {
             "lock" => self.lock(w)?,
             "about" => {
                 popup(w, "about", "Safe Plus Plus", "Safe Plus Plus");
-                w.set_details("Desktop 0.1.0   ·   Rust   ·   SQLCipher".into());
+                w.set_details(
+                    concat!(
+                        "Desktop ",
+                        env!("CARGO_PKG_VERSION"),
+                        "   ·   Rust   ·   SQLCipher"
+                    )
+                    .into(),
+                );
             }
             "generate" => {
                 self.pending = i;

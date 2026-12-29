@@ -145,3 +145,7 @@ JVM-тест подставляет программный AES-ключ и пр�
 ## Десктопная версия
 
 [Safe Plus Plus на Rust и Slint](desktop/README.md) — сборка, запуск и проверка совместимости.
+
+## Выпуск версий
+
+[Локальная сборка Android, macOS, Windows и Linux и публикация в GitHub Releases](RELEASE.md)
