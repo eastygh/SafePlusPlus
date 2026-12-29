@@ -1,0 +1,33 @@
+[package]
+name = "safe-plus-plus"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+slint = { version = "=1.12.1", default-features = false, features = ["std", "backend-winit", "renderer-software", "compat-1-2"] }
+rusqlite = { version = "0.32.1", features = ["bundled-sqlcipher-vendored-openssl"] }
+aes-gcm = "0.10"
+argon2 = { version = "0.5", features = ["zeroize"] }
+hmac = "0.12"
+sha2 = "0.10"
+rand = "0.8"
+zeroize = "1"
+uuid = { version = "1", features = ["v4"] }
+anyhow = "1"
+directories = "6"
+tempfile = "3"
+rfd = "0.15"
+arboard = { version = "3", default-features = false }
+chrono = "0.4"
+dark-light = "2"
+roxmltree = "0.20"
+image = { version = "0.25", default-features = false, features = ["png","jpeg","webp"] }
+
+[build-dependencies]
+slint-build = "=1.12.1"
+
+[profile.release]
+lto = "thin"
+strip = true
+opt-level = "s"

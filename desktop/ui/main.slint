@@ -1,0 +1,409 @@
+import { LineEdit, ScrollView, ComboBox, CheckBox, Palette, AboutSlint, TextEdit } from "std-widgets.slint";
+
+export struct Entry { title: string, icon: image, folder: bool, badge: bool }
+export struct Field { label: string, value: string, secret: bool, shown: bool, kind: int, multiline: bool }
+export global Colors {
+    in-out property <bool> dark;
+    out property <color> bg: dark ? #101b1d : #eff5f3;
+    out property <color> panel: dark ? #192b2d : #ffffff;
+    out property <color> ink: dark ? #e5f3f0 : #142f30;
+    out property <color> muted: dark ? #abc7c2 : #486361;
+    out property <color> edge: dark ? #385154 : #cddfdb;
+    out property <color> tint: dark ? #234640 : #daf2eb;
+    out property <color> accent: dark ? #78dcc3 : #00695c;
+    out property <color> contrast: dark ? #00382f : #ffffff;
+    out property <color> warn: dark ? #ffb3b9 : #a52330;
+}
+
+component Label inherits Text {
+    color: Colors.ink;
+    vertical-alignment: center;
+    overflow: elide;
+    font-size: 14px;
+}
+component Heading inherits Label { font-size: 19px; font-weight: 700; }
+component Panel inherits Rectangle {
+    background: Colors.panel;
+    border-radius: 14px; border-width: 1px; border-color: Colors.edge;
+}
+component Action inherits Rectangle {
+    in property <string> caption;
+    in property <bool> primary;
+    in property <bool> danger;
+    in property <bool> available: true;
+    callback clicked();
+    min-width: text.preferred-width + 22px;
+    height: 36px;
+    border-radius: 9px;
+    background: primary ? Colors.accent : hit.has-hover ? Colors.tint : Colors.panel;
+    border-color: primary || hit.has-hover ? Colors.accent : Colors.edge;
+    border-width: 1px;
+    opacity: !available ? 0.45 : hit.pressed ? 0.75 : 1;
+    text := Label { text: root.caption; horizontal-alignment: center; font-weight: 600;
+        color: root.primary ? Colors.contrast : root.danger ? Colors.warn : Colors.accent; }
+    hit := TouchArea { enabled: root.available; mouse-cursor: pointer; clicked => {root.clicked();} }
+}
+component Row inherits Rectangle {
+    in property <Entry> item;
+    in property <bool> selected;
+    callback clicked();
+    height: 46px; border-radius: 8px;
+    background: selected || hit.has-hover ? Colors.tint : transparent;
+    HorizontalLayout {
+        padding-left: 9px; padding-right: 9px; spacing: 10px;
+        Rectangle { width: 30px;
+            Image { source: root.item.icon; width: 28px; height: 28px; y: 9px; image-fit: contain; }
+            if root.item.folder && root.item.badge: Rectangle {
+                x: 16px; y: 24px; width: 16px; height: 16px; border-radius: 8px; background: Colors.panel;
+                Image { source: @image-url("folder.svg"); colorize: Colors.accent; }
+            }
+        }
+        Label { text: root.item.title; horizontal-stretch: 1; font-weight: root.selected ? 700 : 400; }
+        if root.item.folder: Label { text: "›"; color: Colors.accent; font-size: 22px; }
+    }
+    hit := TouchArea { mouse-cursor: pointer; clicked => {root.clicked();} }
+}
+
+export component MainWindow inherits Window {
+    title: "Safe Plus Plus";
+    min-width: 1080px; min-height: 680px;
+    preferred-width: 1210px; preferred-height: 770px;
+    background: Colors.bg;
+    in-out property <bool> dark;
+    in-out property <bool> ru: true;
+    in-out property <bool> unlocked;
+    in-out property <bool> below-root;
+    in-out property <bool> editing;
+    in-out property <bool> multiline;
+
+    in-out property <string> mode: "open";
+    in-out property <string> status;
+    in-out property <string> password;
+    in-out property <string> repeat-password;
+    in-out property <string> vault-name;
+    in-out property <[string]> vaults;
+    in-out property <int> vault-index;
+    in-out property <string> query;
+    in-out property <string> location;
+    in-out property <[Entry]> folders;
+    in-out property <[Entry]> cards;
+    in-out property <int> current: -1;
+    in-out property <string> card-title;
+    in-out property <[Field]> fields;
+    in-out property <[string]> files;
+    in-out property <string> dialog;
+    in-out property <string> prompt;
+    in-out property <string> draft;
+    in-out property <int> template-index;
+    out property <[image]> icons: [
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_accounts.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_airplane.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_bag.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_bank.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_bank2.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_books.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_boy.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_calendar.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_car.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_cart.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_case.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_case2.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_case3.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_cat.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_certificate.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_certificate2.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_chat.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_clip.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_console.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_console2.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_creditcard.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_creditcards.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_database.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_dices.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_dog.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_exthdd.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_exthdd2.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_extstorage.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_extstorage2.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_family.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_favourite.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_film.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_flash.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_folder.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_folder2.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_food.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_food2.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_gift.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_girl.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_headphones.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_home.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_icq.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_image.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_install.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_install2.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_insurance.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_lamp.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_lock.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_lock2.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_love.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_love2.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_mail.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_mail2.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_mail3.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_man.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_map.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_medical.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_medical2.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_messenger.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_mfu.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_microphone.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_misc.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_money.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_note.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_notebook.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_passport.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_phone.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_phone2.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_photo.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_physical.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_place.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_safe.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_scanner.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_security.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_server.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_server2.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_stock.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_strawberries.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_sysmonitor.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_text.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_tickets.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_videocamera.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_web.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_web2.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_webcam.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_webcam2.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_webmoney.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_wifi.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_wireless.png"),
+        @image-url("../../app/src/main/res/drawable-xhdpi/card_woman.png")
+    ];
+    in-out property <int> icon-index;
+    in-out property <string> details;
+    in-out property <image> preview;
+    in-out property <[bool]> photos;
+    in-out property <int> lock-index;
+    in-out property <int> clip-index;
+    in-out property <int> pw-length: 2;
+    in-out property <bool> pw-upper: true;
+    in-out property <bool> pw-lower: true;
+    in-out property <bool> pw-numbers: true;
+    in-out property <bool> pw-symbols: true;
+    callback act(string,int);
+    callback changed(int,string,string);
+    init => { Colors.dark = root.dark; Palette.color-scheme = root.dark ? ColorScheme.dark : ColorScheme.light; }
+    changed dark => { Colors.dark = root.dark; Palette.color-scheme = root.dark ? ColorScheme.dark : ColorScheme.light; }
+    VerticalLayout {
+        padding: 18px; spacing: 12px;
+        HorizontalLayout {
+            height: 44px; spacing: 10px;
+            Image { source: @image-url("vault.svg"); width: 40px; }
+            Heading { text: "Safe Plus Plus"; }
+            if root.unlocked: Label { text: " /  " + root.vault-name; color: Colors.muted; max-width: 230px; }
+            Rectangle { horizontal-stretch: 1; }
+            Action { caption: root.ru ? "О программе" : "About"; clicked => {root.act("about",0);} }
+            if root.unlocked: Action { caption: root.ru ? "Резервная копия" : "Backup"; clicked => {root.act("backup",0);} }
+            Action { caption: root.ru ? "Настройки" : "Settings"; clicked => {root.act("settings",0);} }
+            if root.unlocked: Action { caption: root.ru ? "Закрыть сейф" : "Lock"; primary: true; clicked => {root.act("lock",0);} }
+        }
+        if !root.unlocked: Rectangle {
+            Panel {
+                width: 460px; height: 446px; x: (parent.width - self.width)/2; y: (parent.height - self.height)/2;
+                VerticalLayout {
+                    padding: 32px; spacing: 14px; alignment: center;
+                    Image { source: @image-url("vault.svg"); height: 58px; image-fit: contain; }
+                    Heading { horizontal-alignment: center;
+                        text: root.mode == "open" ? (root.ru ? "Открыть сейф" : "Unlock vault") :
+                        root.mode == "create" ? (root.ru ? "Новый сейф" : "New vault") : (root.ru ? "Восстановить копию" : "Restore backup"); }
+                    if root.mode == "open": ComboBox { model: root.vaults; current-index <=> root.vault-index; height: 40px; }
+                    if root.mode != "open": LineEdit { text <=> root.vault-name; placeholder-text: root.ru ? "Название сейфа" : "Vault name"; height: 40px; }
+                    LineEdit { input-type: InputType.password; text <=> root.password; height: 40px;
+                        placeholder-text: root.ru ? "Мастер-пароль" : "Master password"; accepted(s) => {if root.dialog == "" {root.act("login",0);}} }
+                    if root.mode == "create": LineEdit { input-type: InputType.password; text <=> root.repeat-password; height: 40px;
+                        placeholder-text: root.ru ? "Повторите пароль" : "Repeat password"; accepted(s) => {if root.dialog == "" {root.act("login",0);}} }
+                    Action { primary: true; caption:
+                        root.mode == "open" ? (root.ru ? "Войти" : "Unlock") :
+                        root.mode == "create" ? (root.ru ? "Создать" : "Create") : (root.ru ? "Выбрать файл .sppb" : "Choose .sppb");
+                        clicked => {root.act("login",0);} }
+                    HorizontalLayout { spacing: 10px;
+                        if root.mode != "open" && root.vaults.length > 0: Action { caption: root.ru ? "Войти" : "Sign in"; clicked => {root.act("open",0);} }
+                        if root.mode != "create": Action { caption: root.ru ? "Новый сейф" : "New vault"; clicked => {root.act("create",0);} }
+                        if root.mode != "restore": Action { caption: root.ru ? "Восстановить" : "Restore"; clicked => {root.act("restore",0);} }
+                    }
+                }
+            }
+        }
+        if root.unlocked: HorizontalLayout {
+            spacing: 12px;
+            Panel { width: 235px;
+                VerticalLayout { padding: 14px; spacing: 10px;
+                    Heading { text: root.ru ? "Папки" : "Folders"; height: 30px; }
+                    Action { available: root.below-root || root.query != ""; caption: root.query != "" ? (root.ru ? "Сбросить поиск" : "Clear search") : (root.ru ? "↑  На уровень выше" : "↑  Up one level"); clicked => {root.act("up",0);} }
+                    Label { text: root.location; color: Colors.muted; height: 22px; }
+                    ScrollView { VerticalLayout { alignment: start;
+                        for folder[i] in root.folders: Row { item: folder; clicked => {root.act("folder",i);} }
+                    } }
+                    Action { available: root.query == ""; caption: root.ru ? "+   Новая папка" : "+   New folder"; clicked => {root.act("new-folder",0);} }
+                    Action { available: root.below-root && root.query == ""; caption: root.ru ? "Изменить папку" : "Edit folder"; clicked => {root.act("edit-folder",0);} }
+                }
+            }
+            Panel { width: 282px;
+                VerticalLayout { padding: 14px; spacing: 10px;
+                    Heading { text: root.ru ? "Карточки" : "Cards"; height: 30px; }
+                    LineEdit { text <=> root.query; placeholder-text: root.ru ? "Поиск по сейфу" : "Search vault";
+                        edited(s) => {root.act("search",0);} height: 36px; enabled: !root.editing; }
+                    ScrollView { VerticalLayout { alignment: start;
+                        for card[i] in root.cards: Row { item: card; selected: root.current == i; clicked => {root.act("card",i);} }
+                    } }
+                    Action { available: root.query == ""; caption: root.ru ? "+   Новая карточка" : "+   New card"; primary: true; clicked => {root.act("new",0);} }
+                }
+            }
+            Panel {
+                if root.current < 0 && !root.editing: VerticalLayout { alignment: center; spacing: 16px;
+                    Image { source: @image-url("vault.svg"); height: 74px; image-fit: contain; opacity: 0.65; }
+                    Heading { text: root.ru ? "Выберите карточку" : "Select a card"; horizontal-alignment: center; }
+                    Label { text: root.ru ? "Или создайте новую в текущей папке" : "Or create one in this folder"; horizontal-alignment: center; color: Colors.muted; }
+                }
+                if root.current >= 0 || root.editing: VerticalLayout { padding: 18px; spacing: 12px;
+                    HorizontalLayout { height: 40px; spacing: 8px;
+                        if root.icon-index >= 0: Rectangle {
+                            width: 38px;
+                            Image { source: root.icons[root.icon-index]; width: 36px; height: 36px; image-fit: contain; }
+                            if root.editing: TouchArea { mouse-cursor: pointer; clicked => {root.act("icon",0);} }
+                        }
+                        if root.editing: LineEdit { text <=> root.card-title; placeholder-text: root.ru ? "Название" : "Title"; horizontal-stretch: 1; }
+                        if !root.editing: Heading { text: root.card-title; horizontal-stretch: 1; }
+                        if root.editing: Action { caption: root.ru ? "Отмена" : "Cancel"; clicked => {root.act("cancel",0);} }
+                        Action { primary: true; caption: root.editing ? (root.ru ? "Сохранить" : "Save") : (root.ru ? "Изменить" : "Edit");
+                            clicked => {root.act(root.editing ? "save" : "edit",0);} }
+                    }
+                    ScrollView { VerticalLayout { alignment: start; spacing: 14px; padding-right: 8px;
+                        for field[i] in root.fields: VerticalLayout { spacing: 6px;
+                            if !root.editing: Label { text: field.label; color: Colors.muted; height: 23px; font-weight: 600; }
+                            if root.editing: HorizontalLayout { spacing: 5px; height: 36px;
+                                LineEdit { text: field.label; edited(t) => {root.changed(i,"label",t);} horizontal-stretch: 1; }
+                                ComboBox { model: root.ru ? ["Текст","Число","Дата","Срок карты"] : ["Text","Number","Date","Expiry"];
+                                    current-index: field.kind; selected(t) => {root.act("kind",i * 4 + self.current-index);} }
+                                Action { caption: "↑"; clicked => {root.act("raise",i);} }
+                                Action { caption: "↓"; clicked => {root.act("lower",i);} }
+                                Action { caption: "×"; danger: true; clicked => {root.act("remove",i);} }
+                            }
+                            HorizontalLayout { spacing: 6px; height: field.kind == 0 && !field.secret && (root.multiline || field.multiline) ? 106px : 38px;
+                                if (field.kind == 0 && !field.secret && (root.multiline || field.multiline)): TextEdit { text: field.value; read-only: !root.editing; horizontal-stretch: 1;
+                                    edited(t) => {root.changed(i,"value",t);} }
+                                if !(field.kind == 0 && !field.secret && (root.multiline || field.multiline)): LineEdit { text: field.value; read-only: !root.editing;
+                                    placeholder-text: field.kind == 2 ? (root.ru ? "ДД.ММ.ГГГГ" : "YYYY-MM-DD") : field.kind == 3 ? (root.ru ? "ММ/ГГ" : "MM/YY") : "";
+                                    input-type: field.secret && !field.shown ? InputType.password : InputType.text;
+                                    edited(t) => {root.changed(i,"value",t);} horizontal-stretch: 1; }
+                                if field.secret: Action { caption: field.shown ? (root.ru ? "Скрыть" : "Hide") : (root.ru ? "Показать" : "Show"); clicked => {root.act("eye",i);} }
+                                Action { caption: root.ru ? "Копировать" : "Copy"; clicked => {root.act("copy",i);} }
+                            }
+                            if root.editing: HorizontalLayout { spacing: 10px; height: 36px;
+                                CheckBox { text: root.ru ? "Секретное" : "Secret"; checked: field.secret; toggled => {root.act("secret",i);} }
+                                if field.kind == 0: Action { caption: root.ru ? "Создать пароль" : "Generate password"; clicked => {root.act("generate",i);} }
+                            }
+                        }
+                        if root.editing: Action { caption: root.ru ? "+ Поле" : "+ Field"; clicked => {root.act("add",0);} }
+                        if !root.editing: Heading { text: root.ru ? "Вложения" : "Attachments"; height: 30px; }
+                        if !root.editing: VerticalLayout { spacing: 6px;
+                            for file[i] in root.files: HorizontalLayout { spacing: 6px;
+                                Label { text: file; horizontal-stretch: 1; }
+                                if root.photos[i]: Action { caption: root.ru ? "Фото" : "View"; clicked => {root.act("preview",i);} }
+                                Action { caption: root.ru ? "Сохранить" : "Export"; clicked => {root.act("export",i);} }
+                                Action { caption: "×"; danger: true; clicked => {root.act("detach",i);} }
+                            }
+                        }
+                    } }
+                    HorizontalLayout { spacing: 8px;
+                        if root.editing: CheckBox { text: root.ru ? "Много строк" : "Multiline"; checked <=> root.multiline; }
+                        if root.editing: Action { caption: root.ru ? "Выбрать иконку" : "Choose icon"; clicked => {root.act("icon",0);} }
+                        if !root.editing: Action { caption: root.ru ? "+ Файл или фото" : "+ File or photo"; clicked => {root.act("attach",0);} }
+                        Rectangle { horizontal-stretch: 1; }
+                        if !root.editing: Action { caption: root.ru ? "Удалить" : "Delete"; danger: true; clicked => {root.act("delete",0);} }
+                    }
+                }
+            }
+        }
+        Label { height: 24px; text: root.status; color: Colors.accent; horizontal-alignment: center; }
+    }
+    if root.dialog != "": Rectangle {
+        background: #051e2188;
+        TouchArea {}
+        Panel {
+            width: root.dialog == "photo" ? 800px : 540px;
+            height: root.dialog == "photo" ? 605px : root.dialog == "icons" ? 570px : root.dialog == "settings" ? 400px : root.dialog == "about" ? 365px : 315px;
+            x: (parent.width - self.width)/2; y: (parent.height - self.height)/2;
+            VerticalLayout { padding: 26px; spacing: 12px;
+                Heading { text: root.prompt; height: 32px; }
+                if root.dialog == "about": AboutSlint { height: 128px; }
+                if root.dialog == "generate": VerticalLayout { spacing: 10px;
+                    ComboBox { model: ["12","16","24","32","48","64"]; current-index <=> root.pw-length; }
+                    HorizontalLayout { spacing: 8px;
+                        CheckBox { text: "a–z"; checked <=> root.pw-lower; }
+                        CheckBox { text: "A–Z"; checked <=> root.pw-upper; }
+                        CheckBox { text: "0–9"; checked <=> root.pw-numbers; }
+                        CheckBox { text: "!@#"; checked <=> root.pw-symbols; }
+                    }
+                }
+                if root.dialog == "settings": VerticalLayout { spacing: 10px;
+                    HorizontalLayout { spacing: 10px;
+                        Action { caption: root.ru ? "English" : "Русский"; clicked => {root.act("language",0);} }
+                        Action { caption: root.dark ? (root.ru ? "Светлая тема" : "Light mode") : (root.ru ? "Тёмная тема" : "Dark mode"); clicked => {root.act("theme",0);} }
+                        Action { caption: root.ru ? "Как в системе" : "System theme"; clicked => {root.act("system",0);} }
+                    }
+                    HorizontalLayout { spacing: 12px;
+                        Label { text: root.ru ? "Блокировка при бездействии" : "Lock when idle"; }
+                        ComboBox { model: ["1 min","5 min","15 min","30 min"]; current-index <=> root.lock-index; }
+                    }
+                    HorizontalLayout { spacing: 12px;
+                        Label { text: root.ru ? "Очистка буфера" : "Clear clipboard"; }
+                        ComboBox { model: ["15 s","30 s","60 s","120 s"]; current-index <=> root.clip-index; }
+                    }
+                    if root.unlocked: Action { caption: root.ru ? "Переименовать сейф" : "Rename vault"; clicked => {root.act("rename",0);} }
+                    if root.unlocked: Action { caption: root.ru ? "Импорт XML из Сейф+" : "Import SafeBox XML"; clicked => {root.act("xml",0);} }
+                }
+                if root.dialog == "photo": Image { source: root.preview; height: 455px; image-fit: contain; }
+                if root.dialog == "icons": ScrollView { height: 416px;
+                    VerticalLayout { alignment: start;
+                        for line in 9: HorizontalLayout {
+                            for col in 10: Rectangle { width: 46px; height: 46px; border-radius: 8px;
+                                background: hover.has-hover || root.icon-index == line * 10 + col ? Colors.tint : transparent;
+                                Image { source: root.icons[line * 10 + col]; width: 34px; height: 34px; x: 6px; y: 6px; image-fit: contain; }
+                                hover := TouchArea { clicked => {root.act("pick-icon",line * 10 + col);} }
+                            }
+                        }
+                    }
+                }
+                if root.dialog == "new": ComboBox {
+                    model: root.ru ? ["Произвольная","Учётная запись","Банковская карта","Счёт","Паспорт","Заметка"] : ["Custom","Login","Payment card","Account","Passport","Note"];
+                    current-index <=> root.template-index;
+                }
+                if root.dialog == "rename" || root.dialog == "edit-folder" || root.dialog == "new-folder": LineEdit { text <=> root.draft; height: 40px; }
+                if root.dialog == "edit-folder" || root.dialog == "new-folder": HorizontalLayout { spacing: 10px;
+                    if root.icon-index >= 0: Image { source: root.icons[root.icon-index]; width: 34px; height: 34px; }
+                    Action { caption: root.ru ? "Выбрать иконку" : "Choose icon"; clicked => { root.act("icon",0); } }
+                    if root.dialog == "edit-folder": Action { caption: root.ru ? "Удалить папку" : "Delete folder"; danger: true; clicked => {root.act("delete-folder",0);} }
+                }
+                if root.dialog != "icons" && root.dialog != "photo": Label { text: root.details; wrap: word-wrap; vertical-stretch: 1; color: Colors.muted; }
+                if root.dialog != "icons" && root.dialog != "photo": Label { text: root.status; color: Colors.warn; height: 24px; }
+                HorizontalLayout { spacing: 10px;
+                    Action { caption: root.dialog == "settings" || root.dialog == "photo" || root.dialog == "about" ? (root.ru ? "Закрыть" : "Close") : (root.ru ? "Отмена" : "Cancel"); clicked => {root.act("dismiss",0);} }
+                    if root.dialog == "icons": Action { caption: root.ru ? "По умолчанию" : "Default"; clicked => {root.act("pick-icon",-1);} }
+                    if root.dialog == "xml-root": Action { caption: root.ru ? "В корень" : "Into root"; clicked => {root.act("confirm",1);} }
+                    if root.dialog != "settings" && root.dialog != "about" && root.dialog != "icons" && root.dialog != "photo": Action { primary: true;
+                        caption: root.dialog == "xml-root" || root.dialog == "xml" ? (root.ru ? "В папку" : "Into folder") : (root.ru ? "Подтвердить" : "Confirm");
+                        clicked => {root.act("confirm",0);} }
+                }
+            }
+        }
+    }
+}
