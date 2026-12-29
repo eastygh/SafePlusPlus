@@ -61,6 +61,21 @@ class ReleaseTests(unittest.TestCase):
             release.publish({"GHCR_USERNAME": "test", "GHCR_TOKEN": "mock"},
                             "test/project", self.tag, self.sha, self.files)
 
+    def test_android_tasks(self):
+        cfg = dict(ANDROID_KEYSTORE="test.p12", ANDROID_KEY_ALIAS="test",
+                   ANDROID_STORE_PASSWORD="mock", ANDROID_KEY_PASSWORD="mock")
+        with patch.object(release, "run") as run:
+            release.android(release.DIST, cfg, "v0.0.1", self.files[0])
+        gradle = next(c.args for c in run.call_args_list if c.args[0] == "./gradlew")
+        self.assertEqual([arg for arg in gradle if arg.startswith(":app:")],
+                         [":app:test", ":app:assembleRelease"])
+        self.assertIn("-PreleaseVersionCode=1", gradle)
+
+    def test_first_release(self):
+        self.assertEqual(release.version_code("v0.0.1"), 1)
+        with self.assertRaises(ValueError):
+            release.version_code("v0.0.0")
+
     def test_version(self):
         self.assertEqual(release.version_code(self.tag), 1000001)
         for tag in ("1.0.1", "v01.0.1", "v1.1000.0", "v2100.0.1", "v1.0.1/.."):
