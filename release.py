@@ -222,7 +222,8 @@ def android(work, cfg, tag, out):
     signing = {"SPP_STORE": store, "SPP_KEY": cfg["ANDROID_KEY_PASSWORD"] or store}
     run("keytool", "-list", "-keystore", key, "-alias", alias, "-storepass:env", "SPP_STORE",
         extra=signing, capture=True)
-    run("./gradlew", "--no-daemon", ":app:testReleaseUnitTest", ":app:assembleRelease",
+    # Run all enabled JVM test variants, even when release has no test task.
+    run("./gradlew", "--no-daemon", ":app:test", ":app:assembleRelease",
         "-PreleaseVersionName=" + tag[1:], f"-PreleaseVersionCode={version_code(tag)}",
         cwd=work, extra={"ANDROID_HOME": str(sdk), "ANDROID_SDK_ROOT": str(sdk)})
     src = work / "app/build/outputs/apk/release/app-release-unsigned.apk"
